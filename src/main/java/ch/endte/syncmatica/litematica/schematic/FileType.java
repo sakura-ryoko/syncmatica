@@ -89,7 +89,7 @@ public enum FileType implements StringRepresentable
 			case SCHEMATICA_SCHEMATIC -> "schematic";
 			case SPONGE_SCHEMATIC -> "sponge";
 			case VANILLA_STRUCTURE -> "vanilla_nbt";
-			case JSON -> "JSON";
+			case JSON -> "json";
 			case INVALID -> "invalid";
 			case UNKNOWN -> "unknown";
 		};

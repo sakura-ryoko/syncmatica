@@ -17,16 +17,19 @@ import ch.endte.syncmatica.data.ServerPosition;
 import ch.endte.syncmatica.extended_core.PlayerIdentifier;
 import ch.endte.syncmatica.litematica.schematic.SchematicMetadata;
 import ch.endte.syncmatica.litematica.schematic.SchematicSchema;
+import ch.endte.syncmatica.util.PermissionsUtil;
 import ch.endte.syncmatica.util.SyncmaticaUtil;
 import org.apache.commons.lang3.tuple.Pair;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -61,27 +64,32 @@ public class SyncmaticaCommand implements IServerCommand
         dispatcher.register(
                 Commands
                         .literal(this.command())
-                        .requires(ctx -> PermsWrap.check(ctx, this.node(), DEFAULT_PERMISSIONS))
+                        .requires(PermissionsUtil.check(this.node(), DEFAULT_PERMISSIONS))
                         .then(Commands.literal("load")
-                                            .requires(ctx -> PermsWrap.check(ctx, this.node()+".load", DEFAULT_PERMISSIONS))
+                                            .requires(PermissionsUtil.check(this.node()+".load", DEFAULT_PERMISSIONS))
                                             .executes(this::doLoadAll)
-                                            .then(Commands.argument("file", StringArgumentType.string())
+                                            .then(Commands.argument("file", StringArgument.string())
                                                                 .suggests(
-                                                                        (ctx, builder) ->
-                                                                                SharedSuggestionProvider.suggest(this.files.keySet(), builder,
+                                                                        serverOnlyCustom((server, ctx, builder) ->
+                                                                                SuggestionContext.suggest(this.files.keySet(), builder,
                                                                                                               ent -> ServerPlacement.removeExtension(ent.getFileName().toString()),
-                                                                                                              ent2 -> this.formatTooltip(this.files.get(ent2).getLeft()
-                                                                                                              )
+                                                                                                              ent2 -> this.formatTooltip(this.files.get(ent2).getLeft())
                                                                                 )
+                                                                        )
                                                                 )
-                                                                .requires(ctx -> PermsWrap.check(ctx, this.node()+".load_each", DEFAULT_PERMISSIONS))
+                                                                .requires(PermissionsUtil.check(this.node()+".load_each", DEFAULT_PERMISSIONS))
                                                                 .executes((ctx) ->
                                                                           {
-                                                                              String result = StringArgumentType.getString(ctx, "file");
+                                                                              String result = StringArgument.getString(ctx, "file");
                                                                               return this.doLoadEach(ctx, result);
                                                                           })
                                             )
                         ));
+    }
+
+    private static SuggestionProvider<CommandSourceStack> serverOnlyCustom(ServerOnlyCustomSuggestion suggestion)
+    {
+        return suggestion.toBrigadier();
     }
 
     private static DirectoryStream.Filter<Path> buildFilter()

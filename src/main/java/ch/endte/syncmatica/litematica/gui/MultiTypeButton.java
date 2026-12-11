@@ -4,7 +4,7 @@ import java.util.List;
 
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 
 // Not sure how to add Icon support to this without a problematic implementation
 // Icon assumes final in its field - we cannot change the fact that the rendering probably
@@ -13,100 +13,120 @@ import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 // actually upon reading the code there might not be a problem with this.
 public class MultiTypeButton extends ButtonGeneric
 {
-    IButtonType activeType;
-    List<IButtonType> types;
+    private final List<IButtonType> types;
+    private IButtonType activeType;
 
     public MultiTypeButton(final int x, final int y, final boolean rightAligned, final List<IButtonType> types)
     {
         super(x, y, 1, 20, "");
         this.types = types;
-        activeType = types.get(0);
-        update();
-        width = calculateWidth();
+        this.activeType = types.get(0);
+        this.update();
+        this.width = this.calculateWidth();
+
         if (rightAligned)
         {
-            this.x -= width;
+            this.x -= this.width;
         }
-        actionListener = new MultiTypeListener();
+
+        this.actionListener = new MultiTypeListener(this);
     }
 
     public void update()
     {
-        updateType();
-        displayString = activeType.getTranslatedKey();
-        if (activeType.getHoverStrings() != null)
+        this.updateType();
+        this.displayString = this.activeType.getTranslatedKey();
+
+        if (this.activeType.getHoverStrings() != null)
         {
-            final List<String> hoverStrings = activeType.getHoverStrings();
-            setHoverStrings(hoverStrings.toArray(new String[0]));
+            final List<String> hoverStrings = this.activeType.getHoverStrings();
+            this.setHoverStrings(hoverStrings.toArray(new String[0]));
         }
-        setEnabled(activeType.getButtonListener() != null);
+
+        this.setEnabled(this.activeType.getButtonListener() != null);
     }
 
     private void updateType()
     {
-        for (final IButtonType type : types)
+        for (final IButtonType type : this.types)
         {
             if (type.isActive())
             {
-                activeType = type;
+                this.activeType = type;
                 return;
             }
         }
+
         // default type is 0
-        activeType = types.get(0);
+        this.activeType = this.types.get(0);
     }
 
     public IButtonType getActiveType()
     {
-        return activeType;
+        return this.activeType;
     }
 
     private int calculateWidth()
     {
         int wMax = -1;
-        for (final IButtonType type : types)
+
+        for (final IButtonType type : this.types)
         {
-            final int wType = calculateWidth(type);
+            final int wType = this.calculateWidth(type);
+
             if (wType > wMax)
             {
                 wMax = wType;
             }
         }
-        return wMax;
+
+        return wMax + 2;
     }
 
     private int calculateWidth(final IButtonType type)
     {
         int w = 0;
+
         if (type.getTranslatedKey() != null)
         {
             // is it really 30px?? need to check
-            w += getStringWidth(type.getTranslatedKey()) + 10;
+            w += this.getStringWidth(type.getTranslatedKey()) + 10;
         }
         if (type.getIcon() != null)
         {
             w += type.getIcon().getWidth() + 8;
         }
+
         return w;
     }
 
     // gracefully ignored
     @Override
-    public MultiTypeButton setActionListener(final IButtonActionListener listener)
+    public MultiTypeButton setActionListener(final IButtonActionHandler listener)
     {
         return this;
     }
 
-    public class MultiTypeListener implements IButtonActionListener
+    public static class MultiTypeListener implements IButtonActionHandler
     {
-        @Override
-        public void actionPerformedWithButton(final ButtonBase button, final int mouseButton)
+        private final MultiTypeButton button;
+
+	    public MultiTypeListener(MultiTypeButton button)
+	    {
+            this.button = button;
+	    }
+
+	    @Override
+        public boolean handleAction(final ButtonBase button, final int mouseButton)
         {
-            update();
-            if (activeType.getButtonListener() != null)
+            this.button.update();
+
+            if (this.button.activeType.getButtonListener() != null)
             {
-                activeType.getButtonListener().actionPerformedWithButton(button, mouseButton);
+                return this.button.activeType.getButtonListener().handleAction(button, mouseButton);
             }
+
+            return false;
         }
     }
 }

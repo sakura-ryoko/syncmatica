@@ -3,18 +3,18 @@ package ch.endte.syncmatica.litematica.gui;
 import java.util.List;
 import java.util.function.Supplier;
 
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 import fi.dy.masa.malilib.util.StringUtils;
 
 public class BaseButtonType implements IButtonType
 {
     private final String translatedKey;
-    private final IButtonActionListener listener;
+    private final IButtonActionHandler listener;
     private final Supplier<Boolean> activeFunction;
     private final List<String> hoverString;
 
-    public BaseButtonType(final String untranslatedKey, final Supplier<Boolean> activeFunction, final IButtonActionListener listener, final List<String> hoverString)
+    public BaseButtonType(final String untranslatedKey, final Supplier<Boolean> activeFunction, final IButtonActionHandler listener, final List<String> hoverString)
     {
         translatedKey = StringUtils.translate(untranslatedKey);
         this.listener = listener;
@@ -22,7 +22,7 @@ public class BaseButtonType implements IButtonType
         this.hoverString = hoverString;
     }
 
-    public BaseButtonType(final String untranslatedKey, final Supplier<Boolean> activeFunction, final IButtonActionListener listener)
+    public BaseButtonType(final String untranslatedKey, final Supplier<Boolean> activeFunction, final IButtonActionHandler listener)
     {
         this(untranslatedKey, activeFunction, listener, null);
     }
@@ -30,19 +30,19 @@ public class BaseButtonType implements IButtonType
     @Override
     public String getTranslatedKey()
     {
-        return translatedKey;
+        return this.translatedKey;
     }
 
     @Override
-    public IButtonActionListener getButtonListener()
+    public IButtonActionHandler getButtonListener()
     {
-        return listener;
+        return this.listener;
     }
 
     @Override
     public boolean isActive()
     {
-        return activeFunction.get();
+        return this.activeFunction.get();
     }
 
     @Override
@@ -54,6 +54,6 @@ public class BaseButtonType implements IButtonType
     @Override
     public List<String> getHoverStrings()
     {
-        return hoverString;
+        return this.hoverString;
     }
 }

@@ -3,7 +3,6 @@ package ch.endte.syncmatica.litematica.gui;
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import net.minecraft.network.FriendlyByteBuf;
 import ch.endte.syncmatica.Context;
 import ch.endte.syncmatica.Syncmatica;
 import ch.endte.syncmatica.communication.ClientCommunicationManager;
@@ -13,12 +12,14 @@ import ch.endte.syncmatica.data.ServerPlacement;
 import ch.endte.syncmatica.litematica.LitematicManager;
 import ch.endte.syncmatica.network.PacketType;
 import io.netty.buffer.Unpooled;
+
+import net.minecraft.network.FriendlyByteBuf;
+
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.render.GuiContext;
-import fi.dy.masa.malilib.render.RenderUtils;
 import fi.dy.masa.malilib.util.StringUtils;
 
 
@@ -27,12 +28,14 @@ public class WidgetSyncmaticaServerPlacementEntry extends WidgetListEntryBase<Se
     private final ServerPlacement placement;
     private final boolean isOdd;
 
-    public WidgetSyncmaticaServerPlacementEntry(final int x, int y, final int width, final int height, final ServerPlacement entry,
+    public WidgetSyncmaticaServerPlacementEntry(final int x, int y, final int width, final int height,
+                                                final ServerPlacement entry,
                                                 final int listIndex)
     {
         super(x, y, width, height, entry, listIndex);
-        placement = entry;
-        isOdd = (listIndex % 2 == 1);
+
+        this.placement = entry;
+        this.isOdd = (listIndex % 2 == 1);
         y += 1;
 
         int posX = x + width;
@@ -44,15 +47,15 @@ public class WidgetSyncmaticaServerPlacementEntry extends WidgetListEntryBase<Se
         len = getStringWidth(text) + 10;
         posX -= (len + 2);
         listener = new ButtonListener(ButtonListener.Type.REMOVE, this);
-        addButton(new ButtonGeneric(posX, y, len, 20, text), listener);
+        this.addButton(new ButtonGeneric(posX, y, len, 20, text), listener);
 
-        text = StringUtils.translate("syncmatica.gui.button.material_gathering_placement");
-        len = getStringWidth(text) + 10;
-        posX -= (len + 2);
-        listener = new ButtonListener(ButtonListener.Type.MATERIAL_GATHERING, this);
-        final ButtonGeneric matGathering = new ButtonGeneric(posX, y, len, 20, text);
-        matGathering.setEnabled(false);
-        addButton(matGathering, listener);
+//        text = StringUtils.translate("syncmatica.gui.button.material_gathering_placement");
+//        len = getStringWidth(text) + 10;
+//        posX -= (len + 2);
+//        listener = new ButtonListener(ButtonListener.Type.MATERIAL_GATHERING, this);
+//        final ButtonGeneric matGathering = new ButtonGeneric(posX, y, len, 20, text);
+//        matGathering.setEnabled(false);
+//        this.addButton(matGathering, listener);
 
         final ArrayList<IButtonType> multi = new ArrayList<>();
         multi.add(new BaseButtonType("syncmatica.gui.button.downloading"
@@ -73,56 +76,51 @@ public class WidgetSyncmaticaServerPlacementEntry extends WidgetListEntryBase<Se
                                      new ButtonListener(ButtonListener.Type.UNLOAD, this)));
 
         final ButtonGeneric button = new MultiTypeButton(posX, y, true, multi);
-        addButton(button, null);
+        this.addButton(button, null);
     }
 
     @Override
-    public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected)
+    public void render(GuiContext ctx, boolean selected)
     {
         // Source: WidgetSchematicEntry
-//        RenderUtils.color(1f, 1f, 1f, 1f);
-
         // Draw a lighter background for the hovered and the selected entry
-        if (selected || isMouseOver(mouseX, mouseY))
+        if (selected || this.isSelected() || this.isMouseOver(ctx.mouseX(), ctx.mouseY()))
         {
-            RenderUtils.drawRect(ctx, x, y, width, height, 0x70FFFFFF);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x70FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x70FFFFFF);
         }
-        else if (isOdd)
+        else if (this.isOdd)
         {
-            RenderUtils.drawRect(ctx, x, y, width, height, 0x20FFFFFF);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x20FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x20FFFFFF);
         }
         // Draw a slightly lighter background for even entries
         else
         {
-            RenderUtils.drawRect(ctx, x, y, width, height, 0x50FFFFFF);
+//            RenderUtils.drawRect(ctx, this.x, this.y, this.width, this.height, 0x50FFFFFF);
+            ctx.drawRect(this.x, this.y, this.width, this.height, 0x50FFFFFF);
         }
 
-        final String schematicName = placement.getName();
-        this.drawString(ctx, x + 20, y + 7, 0xFFFFFFFF, schematicName);
-        this.drawSubWidgets(ctx, mouseX, mouseY);
+        Icons.SYNCMATICA.renderAt(ctx, this.x + 4, this.y + 4, true, false);
+        final String schematicName = this.placement.getName();
+        this.drawString(ctx, this.x + 24, this.y + 7, 0xFFFFFFFF, schematicName);     //  + 20
+        this.drawSubWidgets(ctx);
     }
 
-    private static class ButtonListener implements IButtonActionListener
+    private record ButtonListener(Type type, WidgetSyncmaticaServerPlacementEntry placement) implements IButtonActionHandler
     {
-
-        Type type;
-        WidgetSyncmaticaServerPlacementEntry placement;
-
-        public ButtonListener(final Type type, final WidgetSyncmaticaServerPlacementEntry placement)
-        {
-            this.type = type;
-            this.placement = placement;
-        }
-
         @Override
-        public void actionPerformedWithButton(final ButtonBase button, final int arg1)
+        public boolean handleAction(final ButtonBase button, final int mouseButton)
         {
-            if (type == null)
+            if (this.type == null)
             {
-                return;
+                return false;
             }
+
             button.setEnabled(false);
-            type.onAction(placement);
+            this.type.onAction(this.placement);
+
+            return true;
         }
 
         public enum Type
@@ -150,6 +148,7 @@ public class WidgetSyncmaticaServerPlacementEntry extends WidgetListEntryBase<Se
                         {
                             final Context con = LitematicManager.getInstance().getActiveContext();
                             final ExchangeTarget server = ((ClientCommunicationManager) con.getCommunicationManager()).getServer();
+
                             if (con.getCommunicationManager().getDownloadState(placement.placement))
                             {
                                 return;
@@ -175,18 +174,17 @@ public class WidgetSyncmaticaServerPlacementEntry extends WidgetListEntryBase<Se
                             packetBuf.writeUUID(placement.placement.getId());
                             server.sendPacket(PacketType.REMOVE_SYNCMATIC, packetBuf, LitematicManager.getInstance().getActiveContext());
                         }
-                    },
-            MATERIAL_GATHERING()
-                    {
-                        @Override
-                        void onAction(final WidgetSyncmaticaServerPlacementEntry placement)
-                        {
-                            Syncmatica.LOGGER.warn("Opened Material Gatherings GUI - currently unsupported operation");
-                        }
                     };
+//            MATERIAL_GATHERING()
+//                    {
+//                        @Override
+//                        void onAction(final WidgetSyncmaticaServerPlacementEntry placement)
+//                        {
+//                            Syncmatica.LOGGER.warn("Opened Material Gatherings GUI - currently unsupported operation");
+//                        }
+//                    };
 
             abstract void onAction(WidgetSyncmaticaServerPlacementEntry placement);
         }
-
     }
 }

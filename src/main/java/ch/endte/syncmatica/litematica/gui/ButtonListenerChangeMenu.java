@@ -4,9 +4,9 @@ import net.minecraft.client.gui.screens.Screen;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 
-public class ButtonListenerChangeMenu implements IButtonActionListener
+public class ButtonListenerChangeMenu implements IButtonActionHandler
 {
     private final MainMenuButtonType type;
     private final Screen parent;
@@ -18,9 +18,10 @@ public class ButtonListenerChangeMenu implements IButtonActionListener
     }
 
     @Override
-    public void actionPerformedWithButton(final ButtonBase arg0, final int arg1)
+    public boolean handleAction(final ButtonBase button, final int mouseButton)
     {
         GuiBase gui = null;
+
         switch (type)
         {
 //            case MATERIAL_GATHERINGS:
@@ -32,10 +33,13 @@ public class ButtonListenerChangeMenu implements IButtonActionListener
             default:
                 break;
         }
+
         if (gui != null)
         {
-            gui.setParent(parent);
+            gui.setParent(this.parent);
             GuiBase.openGui(gui);
         }
+
+        return true;
     }
 }

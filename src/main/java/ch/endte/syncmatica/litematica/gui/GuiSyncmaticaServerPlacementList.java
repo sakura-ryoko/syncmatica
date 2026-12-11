@@ -23,11 +23,11 @@ public class GuiSyncmaticaServerPlacementList extends GuiListBase<ServerPlacemen
         // source GuiSchematicLoadedList
         final ButtonListenerChangeMenu.ButtonType type = ButtonListenerChangeMenu.ButtonType.MAIN_MENU;
         final String label = StringUtils.translate(type.getLabelKey());
-        final int buttonWidth = getStringWidth(label) + 20;
+        final int buttonWidth = this.getStringWidth(label) + 20;
         final int x = width - buttonWidth - 10;
         final int y = height - 26;
         final ButtonGeneric button = new ButtonGeneric(x, y, buttonWidth, 20, label);
-        addButton(button, new ButtonListenerChangeMenu(type, getParent()));
+        this.addButton(button, new ButtonListenerChangeMenu(type, getParent()));
     }
 
     @Override

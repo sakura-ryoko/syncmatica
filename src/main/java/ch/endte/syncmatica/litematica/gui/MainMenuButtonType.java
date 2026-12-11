@@ -3,33 +3,34 @@ package ch.endte.syncmatica.litematica.gui;
 import java.util.Collections;
 import java.util.List;
 
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
-import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.util.StringUtils;
 
 public enum MainMenuButtonType implements IButtonType
 {
-    VIEW_SYNCMATICS("syncmatica.gui.button.view_syncmatics"),
+    VIEW_SYNCMATICS("syncmatica.gui.button.view_syncmatics", Icons.SYNCMATICA),
 //    MATERIAL_GATHERINGS("syncmatica.gui.button.material_gatherings"),
     ;
 
     private final String labelKey;
+    private final Icons icon;
 
-    MainMenuButtonType(final String labelKey)
+    MainMenuButtonType(final String labelKey, Icons icon)
     {
         this.labelKey = labelKey;
+        this.icon = icon;
     }
 
     @Override
-    public IGuiIcon getIcon()
+    public Icons getIcon()
     {
-        return null;
+        return this.icon;
     }
 
     @Override
     public String getTranslatedKey()
     {
-        return StringUtils.translate(labelKey);
+        return StringUtils.translate(this.labelKey);
     }
 
     @Override
@@ -39,7 +40,7 @@ public enum MainMenuButtonType implements IButtonType
     }
 
     @Override
-    public IButtonActionListener getButtonListener()
+    public IButtonActionHandler getButtonListener()
     {
         return null;
     }

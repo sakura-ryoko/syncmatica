@@ -2,7 +2,7 @@ package ch.endte.syncmatica.litematica.gui;
 
 import java.util.List;
 
-import fi.dy.masa.malilib.gui.button.IButtonActionListener;
+import fi.dy.masa.malilib.gui.button.IButtonActionHandler;
 import fi.dy.masa.malilib.gui.interfaces.IGuiIcon;
 
 // Represents a type of button
@@ -19,7 +19,7 @@ public interface IButtonType
 
     List<String> getHoverStrings();
 
-    IButtonActionListener getButtonListener();
+    IButtonActionHandler getButtonListener();
 
     // returns whether a button type is active or not
     // for MultiTypeButtons this check essentially checks which type is selected
