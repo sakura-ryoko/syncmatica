@@ -35,12 +35,12 @@
 		"fabric-networking-api-v1": "*"
 	},
 	"suggests": {
-		"malilib": ">=0.31.0- <0.32.0-",
-		"litematica": ">=0.30.0- <0.31.0-"
+		"malilib": ">=0.31.1- <0.32.0-",
+		"litematica": ">=0.30.1- <0.31.0-"
 	},
 	"breaks": {
-		"malilib": "<0.31.0-",
-		"litematica": "<0.30.0-"
+		"malilib": "<0.31.1-",
+		"litematica": "<0.30.1-"
 	},
 	
 	"custom": {
